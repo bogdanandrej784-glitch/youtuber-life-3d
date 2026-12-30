@@ -1,0 +1,2242 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>YOUTUBER LIFE 3D: ПУТЬ К СЛАВЕ</title>
+
+<style>
+* {
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+body {
+  margin:0;
+  overflow:hidden;
+  background:#101525;
+  color:white;
+  font-family:Arial,sans-serif;
+  user-select:none;
+}
+canvas {
+  display:block;
+  touch-action:none;
+}
+button,input,select {
+  font:inherit;
+  border:none;
+  outline:none;
+  border-radius:14px;
+  padding:14px;
+}
+button {
+  background:#293753;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+  transition:background .15s,transform .15s;
+}
+button:active {
+  transform:scale(.96);
+}
+button:disabled {
+  opacity:.4;
+}
+.primary {
+  background:linear-gradient(120deg,#ff2853,#ed1239);
+}
+.green {
+  background:#12996b;
+}
+.gold {
+  background:#db8b19;
+}
+input,select {
+  width:100%;
+  background:#1a243a;
+  color:white;
+  margin:6px 0 12px;
+  user-select:text;
+}
+#menu,#modal {
+  position:fixed;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  z-index:10;
+  background:#060b19aa;
+  backdrop-filter:blur(7px);
+}
+#modal {
+  z-index:20;
+}
+.panel {
+  width:min(420px,100%);
+  max-height:92dvh;
+  overflow:auto;
+  padding:24px;
+  border-radius:26px;
+  background:linear-gradient(145deg,#1c2944,#10182a);
+  border:1px solid #ffffff20;
+  box-shadow:0 18px 65px #0008;
+}
+.panel button {
+  display:block;
+  width:100%;
+  margin:9px 0;
+}
+h1 {
+  text-align:center;
+  font-size:clamp(27px,7vw,42px);
+  margin:8px 0;
+  line-height:1;
+}
+h2 {
+  margin:0 0 15px;
+}
+p {
+  line-height:1.5;
+  color:#c4d2eb;
+}
+.red {
+  color:#ff3459;
+}
+.subtitle {
+  text-align:center;
+  color:#ffcb57;
+  letter-spacing:3px;
+  font-weight:bold;
+}
+.version {
+  text-align:center;
+  font-size:12px;
+  color:#8797b4;
+}
+#hud {
+  position:fixed;
+  top:max(10px,env(safe-area-inset-top));
+  left:10px;
+  right:10px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  pointer-events:none;
+  z-index:3;
+}
+.badge {
+  padding:10px 12px;
+  border-radius:13px;
+  background:#101b32e8;
+  font-size:13px;
+  font-weight:bold;
+  box-shadow:0 3px 12px #0002;
+}
+#toolbar {
+  position:fixed;
+  top:100px;
+  right:12px;
+  display:grid;
+  gap:8px;
+  z-index:4;
+}
+#toolbar button {
+  width:48px;
+  height:48px;
+  padding:0;
+  font-size:23px;
+  background:#14203be8;
+}
+#joystick {
+  position:fixed;
+  bottom:max(25px,env(safe-area-inset-bottom));
+  left:23px;
+  width:132px;
+  height:132px;
+  border-radius:50%;
+  background:#101a3977;
+  border:2px solid #ffffff55;
+  touch-action:none;
+  z-index:4;
+}
+#stick {
+  position:absolute;
+  width:56px;
+  height:56px;
+  left:36px;
+  top:36px;
+  border-radius:50%;
+  background:#ffffffbb;
+  box-shadow:0 4px 12px #0004;
+  pointer-events:none;
+}
+#actions {
+  position:fixed;
+  right:18px;
+  bottom:max(25px,env(safe-area-inset-bottom));
+  display:grid;
+  gap:10px;
+  width:min(165px,43vw);
+  z-index:4;
+}
+#actions button {
+  min-height:52px;
+  box-shadow:0 5px 12px #0003;
+}
+#toast {
+  position:fixed;
+  top:24%;
+  left:50%;
+  transform:translateX(-50%);
+  background:#101b33f5;
+  padding:14px 20px;
+  border-radius:16px;
+  text-align:center;
+  width:max-content;
+  max-width:90vw;
+  z-index:40;
+  pointer-events:none;
+}
+#location {
+  position:fixed;
+  bottom:170px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#101b32c9;
+  padding:9px 15px;
+  border-radius:18px;
+  font-size:13px;
+  text-align:center;
+  pointer-events:none;
+  z-index:3;
+}
+.card {
+  background:#ffffff0c;
+  border:1px solid #ffffff12;
+  padding:13px;
+  margin:10px 0;
+  border-radius:14px;
+  line-height:1.55;
+  overflow-wrap:anywhere;
+}
+small {
+  color:#a0b7d9;
+}
+.hidden {
+  display:none!important;
+}
+@media(max-height:500px) {
+  #toolbar {
+    top:55px;
+    grid-template-columns:repeat(3,1fr);
+  }
+  #toolbar button {
+    width:40px;
+    height:40px;
+  }
+  #location {
+    bottom:15px;
+    max-width:35vw;
+  }
+  #joystick {
+    bottom:12px;
+    transform:scale(.85);
+    transform-origin:bottom left;
+  }
+  .panel {
+    padding:17px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="menu">
+  <div class="panel">
+    <h1><span class="red">▶ YOUTUBER</span><br>LIFE 3D</h1>
+    <p class="subtitle">ПУТЬ К СЛАВЕ</p>
+
+    <button class="primary" onclick="newGame()">
+      Новая игра
+    </button>
+
+    <button id="continue" onclick="continueGame()">
+      Продолжить
+    </button>
+
+    <button onclick="settings()">⚙ Настройки</button>
+    <button onclick="shop()">🛒 Магазин</button>
+    <button onclick="achievements()">🏆 Достижения</button>
+
+    <p class="version">Версия 0.1 | Mobile Edition</p>
+  </div>
+</div>
+
+<div id="gameUI" class="hidden">
+  <div id="hud"></div>
+
+  <div id="toolbar">
+    <button onclick="channel()">📱</button>
+    <button onclick="mapMenu()">🗺️</button>
+    <button onclick="pauseGame()">☰</button>
+  </div>
+
+  <div id="location"></div>
+
+  <div id="joystick">
+    <div id="stick"></div>
+  </div>
+
+  <div id="actions">
+    <button id="interact" class="green"
+      onclick="interact()">Действие</button>
+
+    <button class="primary" onclick="recordMenu()">
+      🎥 Снять видео
+    </button>
+  </div>
+</div>
+
+<div id="modal" class="hidden">
+  <div id="content" class="panel"></div>
+</div>
+
+<div id="toast" class="hidden"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+const SAVE_KEY = "youtuber-life-3d-v1";
+const SETTINGS_KEY = "youtuber-life-quality";
+
+let quality = "medium";
+let storageOK = true;
+
+try {
+  quality = localStorage.getItem(SETTINGS_KEY) || "medium";
+} catch {
+  storageOK = false;
+}
+
+function freshGame() {
+  return {
+    name:"Мой канал",
+    avatar:"😎",
+    money:100,
+    subs:0,
+    views:0,
+    likes:0,
+    xp:0,
+    reputation:0,
+    energy:100,
+    day:1,
+    time:480,
+    weather:"Солнечно",
+    area:"Квартира",
+    x:0,
+    z:2,
+    equipment:{
+      camera:0,
+      microphone:0,
+      computer:0,
+      monitor:0,
+      light:0,
+      furniture:0,
+      apartment:0,
+      car:0,
+      clothes:0
+    },
+    skills:{
+      filming:0,
+      editing:0,
+      communication:0
+    },
+    draft:null,
+    videos:[],
+    published:0,
+    today:{
+      videos:0,
+      views:0,
+      income:0,
+      subs:0
+    },
+    yesterday:null,
+    rewardDay:0,
+    contract:false,
+    competitor:120,
+    photos:0,
+    lastFanDay:0,
+    viral:0
+  };
+}
+
+let G = freshGame();
+let running = false;
+let toastTimer;
+let activeDoor = null;
+let nearbyNPC = null;
+
+function esc(value) {
+  return String(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
+}
+
+function fmt(n) {
+  return Math.floor(n).toLocaleString("ru-RU");
+}
+
+function level() {
+  return 1 + Math.floor(G.xp/100);
+}
+
+function toast(text) {
+  $("toast").textContent = text;
+  $("toast").classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{
+    $("toast").classList.add("hidden");
+  },2800);
+}
+
+function save() {
+  if (!running) return;
+
+  G.x = player.position.x;
+  G.z = player.position.z;
+
+  try {
+    localStorage.setItem(SAVE_KEY,JSON.stringify(G));
+    storageOK = true;
+  } catch {
+    storageOK = false;
+  }
+}
+
+function load() {
+  try {
+    const data = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (!data || typeof data.name !== "string") return null;
+
+    const base = freshGame();
+
+    return {
+      ...base,
+      ...data,
+      equipment:{...base.equipment,...data.equipment},
+      skills:{...base.skills,...data.skills},
+      today:{...base.today,...data.today}
+    };
+  } catch {
+    return null;
+  }
+}
+
+function modal(title,html) {
+  resetMovement();
+
+  $("content").innerHTML =
+    `<h2>${title}</h2>${html}
+    <button onclick="closeModal()">Закрыть</button>`;
+
+  $("modal").classList.remove("hidden");
+  $("content").scrollTop = 0;
+}
+
+function closeModal() {
+  $("modal").classList.add("hidden");
+  if (running) {
+    save();
+    updateHUD();
+  }
+}
+
+function paused() {
+  return !running ||
+    !$("modal").classList.contains("hidden");
+}
+
+function newGame() {
+  modal("Создание канала",`
+    <p>Начни с маленькой квартиры и старого телефона.</p>
+
+    <label>Название канала</label>
+    <input id="channelName" maxlength="28"
+      value="Мой канал">
+
+    <label>Аватарка</label>
+
+    <select id="avatar">
+      <option>😎</option>
+      <option>🔥</option>
+      <option>🎮</option>
+      <option>👑</option>
+      <option>🐱</option>
+      <option>🚀</option>
+      <option>💎</option>
+      <option>⚡</option>
+    </select>
+
+    <p>Стартовый капитал: $100</p>
+
+    ${load() ?
+      "<p>Начало новой игры заменит сохранение.</p>" : ""}
+
+    <button class="primary" onclick="startNew()">
+      Начать карьеру
+    </button>
+  `);
+}
+
+function startNew() {
+  const name = $("channelName").value.trim();
+
+  if (!name) {
+    toast("Введите название канала");
+    return;
+  }
+
+  G = freshGame();
+  G.name = name;
+  G.avatar = $("avatar").value;
+  startGame();
+}
+
+function continueGame() {
+  const data = load();
+
+  if (!data) {
+    toast("Сохранение не найдено");
+    return;
+  }
+
+  G = data;
+  startGame();
+}
+
+function startGame() {
+  running = true;
+
+  $("menu").classList.add("hidden");
+  $("gameUI").classList.remove("hidden");
+  $("modal").classList.add("hidden");
+
+  buildWorld();
+  player.position.set(G.x,0,G.z);
+  updateHUD();
+  updateInteraction();
+  save();
+
+  toast(storageOK ?
+    "Добро пожаловать в мир блогеров!" :
+    "Хранилище недоступно: прогресс не сохраняется");
+}
+
+function pauseGame() {
+  modal("Пауза",`
+    <button class="green" onclick="closeModal()">
+      Продолжить игру
+    </button>
+    <button onclick="saveManual()">💾 Сохранить</button>
+    <button onclick="settings()">Настройки</button>
+    <button onclick="achievements()">Достижения</button>
+    <button onclick="mainMenu()">Главное меню</button>
+  `);
+}
+
+function saveManual() {
+  save();
+  toast(storageOK ?
+    "Игра сохранена" :
+    "Не удалось сохранить игру");
+}
+
+function mainMenu() {
+  save();
+  running = false;
+  resetMovement();
+
+  $("modal").classList.add("hidden");
+  $("gameUI").classList.add("hidden");
+  $("menu").classList.remove("hidden");
+  $("continue").disabled = !load();
+}
+
+function settings() {
+  modal("Настройки",`
+    <p>Качество графики: ${esc(quality)}</p>
+
+    <button onclick="setQuality('low')">
+      Низкое - слабые телефоны
+    </button>
+
+    <button onclick="setQuality('medium')">
+      Среднее
+    </button>
+
+    <button onclick="setQuality('high')">
+      Высокое - с тенями
+    </button>
+
+    <p>Управление: джойстик или WASD.
+    Клавиша E - взаимодействие.</p>
+  `);
+}
+
+function setQuality(q) {
+  quality = q;
+
+  try {
+    localStorage.setItem(SETTINGS_KEY,q);
+  } catch {}
+
+  applyQuality();
+  settings();
+  toast("Настройки применены");
+}
+
+// ---------------- 3D-ГРАФИКА ----------------
+
+if (!window.THREE) {
+  document.body.innerHTML =
+    "<p style='padding:24px'>Не удалось загрузить Three.js. Проверьте интернет и обновите страницу.</p>";
+
+  throw new Error("Three.js unavailable");
+}
+
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+  55,innerWidth/innerHeight,.1,180
+);
+
+const renderer = new THREE.WebGLRenderer({
+  antialias:false,
+  powerPreference:"high-performance"
+});
+
+document.body.appendChild(renderer.domElement);
+
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+scene.background = new THREE.Color(0x8ed3ff);
+scene.fog = new THREE.Fog(0x8ed3ff,32,100);
+
+const ambient = new THREE.HemisphereLight(
+  0xffffff,0x8490a0,1.7
+);
+
+scene.add(ambient);
+
+const sun = new THREE.DirectionalLight(0xfff1d8,2);
+
+sun.position.set(18,30,12);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024,1024);
+
+Object.assign(sun.shadow.camera,{
+  left:-35,
+  right:35,
+  top:35,
+  bottom:-35,
+  near:.5,
+  far:100
+});
+
+sun.shadow.camera.updateProjectionMatrix();
+
+scene.add(sun);
+
+function applyQuality() {
+  const ratio = quality === "low" ? .75 :
+    quality === "high" ? Math.min(devicePixelRatio,2) :
+    Math.min(devicePixelRatio,1.25);
+
+  renderer.setPixelRatio(ratio);
+  renderer.setSize(innerWidth,innerHeight);
+
+  renderer.shadowMap.enabled = quality === "high";
+
+  scene.traverse(o=>{
+    if (o.material) o.material.needsUpdate = true;
+  });
+}
+
+applyQuality();
+
+window.addEventListener("resize",()=>{
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  applyQuality();
+});
+
+const world = new THREE.Group();
+scene.add(world);
+
+const cubeGeometry = new THREE.BoxGeometry(1,1,1);
+const materials = new Map();
+
+function material(color) {
+  if (!materials.has(color)) {
+    materials.set(color,
+      new THREE.MeshLambertMaterial({color}));
+  }
+  return materials.get(color);
+}
+
+function box(parent,x,y,z,w,h,d,color) {
+  const obj = new THREE.Mesh(
+    cubeGeometry,material(color)
+  );
+
+  obj.position.set(x,y,z);
+  obj.scale.set(w,h,d);
+  obj.castShadow = true;
+  obj.receiveShadow = true;
+
+  parent.add(obj);
+  return obj;
+}
+
+function makePerson(shirt) {
+  const p = new THREE.Group();
+
+  box(p,0,1.03,0,.65,.76,.4,shirt);
+  box(p,0,1.67,0,.56,.55,.5,0xe9b18c);
+  box(p,0,1.97,0,.59,.17,.53,0x352638);
+
+  box(p,-.13,1.7,.255,.065,.07,.035,0x20202b);
+  box(p,.13,1.7,.255,.065,.07,.035,0x20202b);
+
+  p.userData.legs = [
+    box(p,-.17,.35,0,.25,.7,.3,0x243656),
+    box(p,.17,.35,0,.25,.7,.3,0x243656)
+  ];
+
+  p.userData.arms = [
+    box(p,-.43,1.02,0,.19,.72,.25,shirt),
+    box(p,.43,1.02,0,.19,.72,.25,shirt)
+  ];
+
+  return p;
+}
+
+function animatePerson(p,t,moving) {
+  const swing = moving ? Math.sin(t*10)*.45 : 0;
+
+  p.userData.legs[0].rotation.x = swing;
+  p.userData.legs[1].rotation.x = -swing;
+  p.userData.arms[0].rotation.x = -swing;
+  p.userData.arms[1].rotation.x = swing;
+}
+
+const player = makePerson(0xff315c);
+scene.add(player);
+
+const buildings = [
+  {name:"Квартира",x:-24,z:-14,color:0x608ad5},
+  {name:"Электроника",x:-8,z:-14,color:0x6651bc},
+  {name:"Супермаркет",x:8,z:-14,color:0x29a77d},
+  {name:"Интернет-кафе",x:24,z:-14,color:0xdc7942},
+  {name:"Одежда",x:-24,z:16,color:0xd4538d},
+  {name:"Студия",x:24,z:16,color:0xcb354d}
+];
+
+let obstacles = [];
+let npcs = [];
+let doors = [];
+
+function clearWorld() {
+  world.traverse(o=>{
+    if (o.isSprite) {
+      o.material.map?.dispose();
+      o.material.dispose();
+    }
+  });
+
+  world.clear();
+  obstacles = [];
+  npcs = [];
+  doors = [];
+  activeDoor = null;
+  nearbyNPC = null;
+}
+
+function obstacle(x,z,w,d) {
+  obstacles.push({x,z,w,d});
+}
+
+function label(text,x,y,z) {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 100;
+
+  const ctx = c.getContext("2d");
+
+  ctx.fillStyle = "#14213cee";
+  ctx.fillRect(0,0,512,100);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 38px Arial";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text,256,50,490);
+
+  const texture = new THREE.CanvasTexture(c);
+  texture.colorSpace = THREE.SRGBColorSpace;
+
+  const sprite = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map:texture,
+      transparent:true,
+      depthTest:false
+    })
+  );
+
+  sprite.position.set(x,y,z);
+  sprite.scale.set(5.5,1.07,1);
+  sprite.renderOrder = 5;
+  world.add(sprite);
+}
+
+function tree(x,z) {
+  box(world,x,1,z,.4,2,.4,0x795337);
+  box(world,x,2.65,z,2.3,2.25,2.3,0x349965);
+  box(world,x,3.8,z,1.55,1.2,1.55,0x50b975);
+  obstacle(x,z,.65,.65);
+}
+
+function buildCity() {
+  box(world,0,-.22,0,86,.4,70,0x69b77e);
+
+  box(world,0,.005,0,84,.04,10,0x455264);
+  box(world,0,.015,0,9,.045,68,0x455264);
+
+  for (let i=-40;i<=40;i+=5) {
+    box(world,i,.055,0,2.6,.035,.13,0xffdf91);
+  }
+
+  for (let i=-30;i<=30;i+=5) {
+    box(world,0,.065,i,.13,.035,2.6,0xffdf91);
+  }
+
+  box(world,0,.015,-6.7,80,.09,3,0xc3c8cb);
+  box(world,0,.015,7,80,.09,3,0xc3c8cb);
+
+  buildings.forEach((b,i)=>{
+    const h = 5+(i%3)*1.2;
+    const side = b.z < 0 ? 1 : -1;
+
+    box(world,b.x,h/2,b.z,12,h,10,b.color);
+    box(world,b.x,h+.15,b.z,12.5,.3,10.5,0x303d59);
+
+    obstacle(b.x,b.z,12,10);
+
+    for (let j=-1;j<=1;j++) {
+      for (let k=0;k<2;k++) {
+        if (j===0 && k===0) continue;
+
+        box(world,b.x+j*3.5,1.5+k*2.2,
+          b.z+side*5.03,2,1.4,.1,0xa9e6ff);
+      }
+    }
+
+    box(world,b.x,1.3,b.z+side*5.06,
+      2.1,2.6,.15,0x202c42);
+
+    const dz = b.z+side*6.2;
+
+    doors.push({
+      name:b.name,
+      x:b.x,
+      z:dz
+    });
+
+    box(world,b.x,.08,dz,2.7,.1,1.4,0xffcb55);
+    label(b.name,b.x,h+1,b.z+side*5.4);
+  });
+
+  for(let i=0;i<12;i++) {
+    const side = i%2===0 ? 1 : -1;
+    tree(side*(8+(i%3)*3),11+Math.floor(i/3)*4);
+  }
+
+  label("ПАРК",10,4,12);
+
+  for(let i=0;i<6;i++) {
+    tree(-37+i*14,-26);
+  }
+
+  for(let i=0;i<10;i++) {
+    const p = makePerson([
+      0x4779ff,0xffb82d,0x19a47c,0xb468d6
+    ][i%4]);
+
+    world.add(p);
+    npcs.push({p,index:i});
+  }
+
+  if (G.equipment.car) {
+    box(world,7,.7,3,3.6,1,1.8,0xff3656);
+    box(world,7,1.4,3,2,.75,1.6,0x314b68);
+
+    for(const x of [5.8,8.2]) {
+      for(const z of [2.15,3.85]) {
+        box(world,x,.4,z,.65,.7,.25,0x202020);
+      }
+    }
+
+    obstacle(7,3,3.6,1.8);
+  }
+}
+
+function buildInterior() {
+  const home = G.area === "Квартира";
+  const studio = G.area === "Студия";
+  const size = home ? 6+G.equipment.apartment*2 : 7;
+
+  box(world,0,-.15,0,size*2,.3,size*2,
+    home ? 0xb99272 : 0x929bad);
+
+  box(world,0,2,-size,size*2,4,.25,0xe1e6f4);
+  box(world,-size,2,0,.25,4,size*2,0xc0cce0);
+  box(world,size,2,0,.25,4,size*2,0xc0cce0);
+
+  box(world,0,.02,0,5,.04,4,0x405c91);
+
+  const deskZ = -size+1.5;
+
+  box(world,0,.8,deskZ,4,.22,1.45,0x634936);
+  box(world,-1.7,.4,deskZ,.22,.8,1.2,0x352e36);
+  box(world,1.7,.4,deskZ,.22,.8,1.2,0x352e36);
+
+  obstacle(0,deskZ,4,1.45);
+
+  const screenSize = 1.7+G.equipment.monitor*.25;
+
+  box(world,0,1.65,deskZ,screenSize,1.15,.18,0x172336);
+  box(world,0,1.65,deskZ+.1,
+    screenSize-.14,1,.05,0x40badb);
+
+  box(world,0,1,deskZ+.48,1.2,.08,.4,0x222737);
+
+  if (G.equipment.computer || studio) {
+    box(world,1.5,1.4,deskZ,.6,1,.8,0x202838);
+    box(world,1.5,1.5,deskZ+.41,.4,.55,.05,0xab5cff);
+  }
+
+  if (G.equipment.microphone || studio) {
+    box(world,-1.2,1.3,deskZ+.4,.12,.65,.12,0x222222);
+    box(world,-1.2,1.7,deskZ+.4,.3,.45,.3,0x363c4e);
+  }
+
+  if (G.equipment.light || studio) {
+    for(const x of [-2.7,2.7]) {
+      box(world,x,1.2,deskZ,.1,2.4,.1,0x303030);
+      box(world,x,2.5,deskZ,1.1,1.1,.15,0xfff8d2);
+    }
+  }
+
+  if (home) {
+    box(world,-size+1.6,.35,1,2.4,.7,4,0x574437);
+    box(world,-size+1.6,.78,1,2.4,.22,4,0x6e91e2);
+    box(world,-size+1.6,.95,-.35,1.9,.25,1,0xffffff);
+
+    obstacle(-size+1.6,1,2.4,4);
+
+    if (G.equipment.furniture) {
+      box(world,size-1.3,.5,0,1.7,1,4,0x983f65);
+      obstacle(size-1.3,0,1.7,4);
+    }
+  } else {
+    for(let i=-1;i<=1;i++) {
+      box(world,i*3,.5,0,1.8,1,1,0x495673);
+      box(world,i*3,1.25,0,1,.5,.65,0x62c9ef);
+      obstacle(i*3,0,1.8,1);
+    }
+  }
+
+  label(G.area,0,3.5,-size+.5);
+  label("ВЫХОД",0,1.8,size-1);
+
+  doors.push({
+    name:"Выход",
+    x:0,
+    z:size-1
+  });
+
+  box(world,0,.04,size-1,2.5,.08,1.5,0xffce55);
+}
+
+function buildWorld() {
+  clearWorld();
+
+  if (G.area === "Город") {
+    buildCity();
+  } else {
+    buildInterior();
+  }
+
+  const shirtColor = [
+    0xff315c,0x8054ff,0x15bcad,0xffb620
+  ][G.equipment.clothes] || 0xff315c;
+
+  player.children[0].material = material(shirtColor);
+
+  player.userData.arms.forEach(a=>{
+    a.material = material(shirtColor);
+  });
+}
+
+function changeArea(name,x=0,z=2) {
+  G.area = name;
+  G.x = x;
+  G.z = z;
+
+  buildWorld();
+
+  player.position.set(x,0,z);
+
+  closeModal();
+  updateInteraction();
+  save();
+}
+
+function exitBuilding() {
+  const b = buildings.find(b=>b.name===G.area);
+
+  if (!b) {
+    changeArea("Город",0,0);
+    return;
+  }
+
+  const side = b.z<0 ? 1 : -1;
+
+  changeArea("Город",b.x,b.z+side*7.2);
+}
+
+function canWalk(x,z) {
+  if (G.area === "Город") {
+    if (Math.abs(x)>40 || Math.abs(z)>32) return false;
+  } else {
+    const size = G.area==="Квартира" ?
+      6+G.equipment.apartment*2 : 7;
+
+    if (Math.abs(x)>size-.45 ||
+        Math.abs(z)>size-.45) return false;
+  }
+
+  return !obstacles.some(o=>
+    Math.abs(x-o.x)<o.w/2+.32 &&
+    Math.abs(z-o.z)<o.d/2+.32
+  );
+}
+
+// ---------------- УПРАВЛЕНИЕ ----------------
+
+let joyX=0,joyZ=0;
+let pointer=null;
+const keys={};
+
+function resetMovement() {
+  joyX=0;
+  joyZ=0;
+  pointer=null;
+
+  for(const k in keys) keys[k]=false;
+
+  $("stick").style.transform="translate(0px,0px)";
+}
+
+function moveStick(e) {
+  const r=$("joystick").getBoundingClientRect();
+
+  let x=e.clientX-r.left-r.width/2;
+  let z=e.clientY-r.top-r.height/2;
+
+  const max=r.width*.32;
+  const dist=Math.hypot(x,z);
+
+  if(dist>max) {
+    x=x/dist*max;
+    z=z/dist*max;
+  }
+
+  joyX=x/max;
+  joyZ=z/max;
+
+  $("stick").style.transform =
+    `translate(${joyX*40}px,${joyZ*40}px)`;
+}
+
+$("joystick").addEventListener("pointerdown",e=>{
+  if(paused()) return;
+
+  pointer=e.pointerId;
+  $("joystick").setPointerCapture(pointer);
+  moveStick(e);
+});
+
+$("joystick").addEventListener("pointermove",e=>{
+  if(e.pointerId===pointer) moveStick(e);
+});
+
+for(const event of ["pointerup","pointercancel","lostpointercapture"]) {
+  $("joystick").addEventListener(event,e=>{
+    if(e.pointerId===pointer) resetMovement();
+  });
+}
+
+window.addEventListener("keydown",e=>{
+  if(e.code==="Escape" && running) {
+    if(paused()) closeModal();
+    else pauseGame();
+    return;
+  }
+
+  if(paused()) return;
+
+  keys[e.code]=true;
+
+  if(e.code==="KeyE" && !e.repeat) interact();
+});
+
+window.addEventListener("keyup",e=>{
+  keys[e.code]=false;
+});
+
+window.addEventListener("blur",resetMovement);
+
+function movement(dt,t) {
+  let x=joyX+
+    (keys.KeyD||keys.ArrowRight?1:0)-
+    (keys.KeyA||keys.ArrowLeft?1:0);
+
+  let z=joyZ+
+    (keys.KeyS||keys.ArrowDown?1:0)-
+    (keys.KeyW||keys.ArrowUp?1:0);
+
+  const len=Math.hypot(x,z);
+
+  if(len>.08) {
+    x/=Math.max(1,len);
+    z/=Math.max(1,len);
+
+    const speed=G.area==="Город" ? 6 : 4;
+
+    const nx=player.position.x+x*speed*dt;
+    const nz=player.position.z+z*speed*dt;
+
+    if(canWalk(nx,player.position.z)) {
+      player.position.x=nx;
+    }
+
+    if(canWalk(player.position.x,nz)) {
+      player.position.z=nz;
+    }
+
+    player.rotation.y=Math.atan2(x,z);
+  }
+
+  animatePerson(player,t,len>.08);
+}
+
+function updateCamera(dt) {
+  const city=G.area==="Город";
+
+  const distance=city ?
+    (innerWidth<innerHeight?11:9) : 6.5;
+
+  const target=new THREE.Vector3(
+    player.position.x,
+    city?8:6,
+    player.position.z+distance
+  );
+
+  camera.position.lerp(target,1-Math.exp(-10*dt));
+
+  camera.lookAt(
+    player.position.x,
+    .8,
+    player.position.z-1
+  );
+
+  // Скрываем здания, перекрывающие персонажа камерой.
+  if(city) {
+    for(const obj of world.children) {
+      if(!obj.isMesh || obj.scale.y<.12) continue;
+
+      const p=obj.position;
+
+      const buildingPart=buildings.some(b=>
+        Math.abs(p.x-b.x)<6.4 &&
+        Math.abs(p.z-b.z)<5.3
+      );
+
+      if(!buildingPart) continue;
+
+      obj.visible=!(
+        p.z>player.position.z+1 &&
+        p.z<camera.position.z+4 &&
+        Math.abs(p.x-player.position.x)<obj.scale.x/2+1
+      );
+    }
+  }
+}
+
+// ---------------- ВРЕМЯ И ПОГОДА ----------------
+
+const rainPositions=new Float32Array(450*3);
+
+for(let i=0;i<rainPositions.length;i+=3) {
+  rainPositions[i]=Math.random()*50-25;
+  rainPositions[i+1]=Math.random()*20;
+  rainPositions[i+2]=Math.random()*50-25;
+}
+
+const rainGeometry=new THREE.BufferGeometry();
+
+rainGeometry.setAttribute("position",
+  new THREE.BufferAttribute(rainPositions,3)
+);
+
+const rain=new THREE.Points(
+  rainGeometry,
+  new THREE.PointsMaterial({
+    color:0xb9dbff,
+    size:.085,
+    transparent:true,
+    opacity:.8
+  })
+);
+
+scene.add(rain);
+
+function updateEnvironment(dt) {
+  const city=G.area==="Город";
+  const night=G.time<360 || G.time>=1200;
+  const raining=G.weather==="Дождь";
+
+  const color=!city ? 0x89a6ca :
+    night ? 0x172743 :
+    raining ? 0x8195ad : 0x91d4ff;
+
+  scene.background.setHex(color);
+  scene.fog.color.setHex(color);
+
+  sun.intensity=!city?1.5:night?.18:raining?.7:2;
+  ambient.intensity=!city?1.9:night?.72:1.65;
+
+  rain.visible=city && raining;
+
+  if(rain.visible) {
+    rain.position.x=player.position.x;
+    rain.position.z=player.position.z;
+
+    for(let i=1;i<rainPositions.length;i+=3) {
+      rainPositions[i]-=dt*12;
+      if(rainPositions[i]<0) rainPositions[i]=20;
+    }
+
+    rainGeometry.attributes.position.needsUpdate=true;
+  }
+}
+
+function advanceTime(minutes) {
+  G.time+=minutes;
+
+  while(G.time>=1440) {
+    G.time-=1440;
+    G.day++;
+
+    G.yesterday={...G.today};
+
+    G.today={
+      videos:0,
+      views:0,
+      income:0,
+      subs:0
+    };
+
+    G.weather=Math.random()<.28?"Дождь":"Солнечно";
+    G.competitor+=Math.floor(15+Math.random()*70);
+
+    if(Math.random()<.25 && G.published>0) {
+      const bonus=20+Math.floor(Math.random()*80);
+
+      G.money+=bonus;
+      G.today.income+=bonus;
+      toast("Старый ролик снова популярен! +$"+bonus);
+    } else {
+      toast("Начался день "+G.day);
+    }
+  }
+
+  updateHUD();
+}
+
+function updateNPC(t) {
+  for(const {p,index} of npcs) {
+    const night=G.time<360 || G.time>=1320;
+
+    p.visible=!night || index<2;
+
+    const dir=index%2===0?1:-1;
+    const phase=t*.22+index*1.7;
+
+    p.position.x=Math.sin(phase)*32;
+    p.position.z=dir*6.5;
+
+    p.rotation.y=Math.cos(phase)>0?
+      Math.PI/2:-Math.PI/2;
+
+    animatePerson(p,t+index,true);
+  }
+}
+
+function updateHUD() {
+  const h=String(Math.floor(G.time/60)).padStart(2,"0");
+  const m=String(Math.floor(G.time%60)).padStart(2,"0");
+
+  $("hud").innerHTML=`
+    <div class="badge">💵 $${fmt(G.money)}</div>
+    <div class="badge">👥 ${fmt(G.subs)}</div>
+    <div class="badge">⭐ Ур. ${level()}</div>
+    <div class="badge">⚡ ${G.energy}%</div>
+    <div class="badge">📅 ${G.day} | ${h}:${m}</div>
+    <div class="badge">${G.weather==="Дождь"?"🌧️":"☀️"}</div>
+  `;
+
+  $("location").textContent=G.area;
+}
+
+// ---------------- ВЗАИМОДЕЙСТВИЯ ----------------
+
+function updateInteraction() {
+  activeDoor=null;
+  nearbyNPC=null;
+
+  for(const d of doors) {
+    if(Math.hypot(
+      player.position.x-d.x,
+      player.position.z-d.z
+    )<2.5) {
+      activeDoor=d;
+      break;
+    }
+  }
+
+  for(const n of npcs) {
+    if(n.p.visible &&
+      player.position.distanceTo(n.p.position)<2.3) {
+      nearbyNPC=n;
+      break;
+    }
+  }
+
+  let text="📱 Канал";
+
+  if(activeDoor) {
+    text=activeDoor.name==="Выход"?
+      "🚪 Выйти":"🚪 Войти";
+  } else if(nearbyNPC) {
+    text="💬 Общаться";
+  } else if(G.area==="Квартира") {
+    text="🏠 Квартира";
+  } else if(G.area!=="Город") {
+    text="🛒 Действия";
+  } else if(inPark()) {
+    text="🌳 Отдохнуть";
+  }
+
+  $("interact").textContent=text;
+}
+
+function inPark() {
+  return G.area==="Город" &&
+    Math.abs(player.position.x)<18 &&
+    player.position.z>9;
+}
+
+function interact() {
+  if(paused()) return;
+
+  updateInteraction();
+
+  if(activeDoor) {
+    if(activeDoor.name==="Выход") exitBuilding();
+    else changeArea(activeDoor.name);
+    return;
+  }
+
+  if(nearbyNPC) {
+    npcMenu();
+    return;
+  }
+
+  switch(G.area) {
+    case "Квартира": homeMenu(); break;
+    case "Электроника": shop("tech"); break;
+    case "Одежда": shop("clothes"); break;
+    case "Супермаркет": foodMenu(); break;
+    case "Студия": studioMenu(); break;
+    case "Интернет-кафе": cafeMenu(); break;
+
+    default:
+      if(inPark()) {
+        G.energy=Math.min(100,G.energy+20);
+        advanceTime(60);
+        save();
+        toast("Отдых в парке: +20 энергии");
+      } else channel();
+  }
+}
+
+function homeMenu() {
+  modal("🏠 Моя квартира",`
+    <p>Здесь можно работать над видео и восстанавливать силы.</p>
+
+    <button class="primary" onclick="recordMenu()">
+      Снять видео
+    </button>
+
+    <button onclick="editingMenu()">💻 Компьютер</button>
+    <button onclick="sleepGame()">🛏️ Спать</button>
+    <button onclick="shop('home')">🛋️ Обустройство</button>
+    <button class="green" onclick="exitBuilding()">
+      Выйти в город
+    </button>
+  `);
+}
+
+function sleepGame() {
+  const minutes=G.time<480?
+    480-G.time:1920-G.time;
+
+  advanceTime(minutes);
+  G.energy=100;
+
+  closeModal();
+  toast("Вы выспались. Энергия восстановлена!");
+}
+
+function foodMenu() {
+  modal("🛒 Супермаркет",`
+    <button onclick="buyFood(5,15)">
+      Вода и фрукт | $5 | +15 энергии
+    </button>
+    <button onclick="buyFood(12,40)">
+      Обед | $12 | +40 энергии
+    </button>
+    <button onclick="buyFood(25,100)">
+      Полный набор | $25 | +100 энергии
+    </button>
+  `);
+}
+
+function buyFood(cost,energy) {
+  if(G.energy>=100) {
+    toast("Энергия уже полная");
+    return;
+  }
+
+  if(G.money<cost) {
+    toast("Недостаточно денег");
+    return;
+  }
+
+  G.money-=cost;
+  G.energy=Math.min(100,G.energy+energy);
+  advanceTime(15);
+  closeModal();
+  toast("Энергия восстановлена");
+}
+
+function cafeMenu() {
+  modal("💻 Интернет-кафе",`
+    <button onclick="editingMenu()">Монтаж видео</button>
+    <button onclick="training('editing',15)">
+      Курс монтажа | $15
+    </button>
+    <button onclick="training('communication',15)">
+      Общение с аудиторией | $15
+    </button>
+  `);
+}
+
+function training(skill,cost) {
+  if(G.money<cost) {
+    toast("Недостаточно денег");
+    return;
+  }
+
+  if(G.skills[skill]>=20) {
+    toast("Навык уже максимальный");
+    return;
+  }
+
+  G.money-=cost;
+  G.skills[skill]++;
+  G.xp+=15;
+
+  advanceTime(90);
+  closeModal();
+  toast("Навык повышен!");
+}
+
+function studioMenu() {
+  modal("🎬 Студия блогера",`
+    <p>Снятые здесь видео получают бонус к просмотрам.</p>
+    <button class="primary" onclick="recordMenu()">
+      Снять видео
+    </button>
+    <button onclick="editingMenu()">Монтаж</button>
+    <button onclick="training('filming',25)">
+      Обучение съёмке | $25
+    </button>
+    <button onclick="contracts()">Рекламные контракты</button>
+  `);
+}
+
+function npcMenu() {
+  const fan=G.subs>=100;
+
+  modal(fan?"❤️ Поклонник":"💬 Житель города",`
+    <p>${fan?
+      "Я смотрю твои видео! Можно сделать фото?":
+      "Привет! Я люблю смотреть интересные ролики."}</p>
+
+    <button onclick="talkNPC()">Поговорить</button>
+
+    ${fan?
+      '<button class="primary" onclick="fanPhoto()">📸 Сделать фото</button>':
+      ""}
+  `);
+}
+
+function talkNPC() {
+  if(G.energy<5) {
+    toast("Нужен отдых");
+    return;
+  }
+
+  G.energy-=5;
+  G.skills.communication=Math.min(
+    20,G.skills.communication+1
+  );
+
+  G.reputation++;
+  G.xp+=5;
+
+  advanceTime(20);
+  closeModal();
+  toast("Репутация +1");
+}
+
+function fanPhoto() {
+  if(G.lastFanDay===G.day) {
+    toast("Сегодня вы уже фотографировались");
+    return;
+  }
+
+  G.lastFanDay=G.day;
+  G.photos++;
+  G.reputation+=5;
+  G.subs+=5;
+  G.today.subs+=5;
+  G.xp+=15;
+
+  advanceTime(15);
+  closeModal();
+  toast("Фото с фанатом! +5 подписчиков");
+}
+
+// ---------------- СИСТЕМА КАНАЛА ----------------
+
+const categories=[
+  "Игры",
+  "Влоги",
+  "Челленджи",
+  "Обзоры",
+  "Развлечения",
+  "Стримы"
+];
+
+const covers=[
+  "🔥 Яркая",
+  "😱 Эмоциональная",
+  "🎮 Игровая",
+  "💎 Минимализм",
+  "⚡ Неоновая"
+];
+
+function recordMenu() {
+  if(!running) return;
+
+  if(G.draft) {
+    editingMenu();
+    return;
+  }
+
+  modal("🎥 Съёмка видео",`
+    <p>Энергия: ${G.energy}%<br>
+    Съёмка занимает 60 минут и 20 энергии.</p>
+
+    <label>Категория</label>
+
+    <select id="category">
+      ${categories.map(c=>`<option>${c}</option>`).join("")}
+    </select>
+
+    <label>Название видео</label>
+    <input id="videoTitle" maxlength="65"
+      placeholder="Моё первое видео">
+
+    <label>Обложка</label>
+
+    <select id="cover">
+      ${covers.map(c=>`<option>${c}</option>`).join("")}
+    </select>
+
+    <button class="primary" onclick="recordVideo()">
+      🔴 Начать запись
+    </button>
+  `);
+}
+
+function recordVideo() {
+  if(G.draft) return;
+
+  if(G.energy<20) {
+    toast("Недостаточно энергии. Поспите или поешьте.");
+    return;
+  }
+
+  const title=$("videoTitle").value.trim();
+
+  if(!title) {
+    toast("Придумайте название ролика");
+    return;
+  }
+
+  G.draft={
+    title,
+    category:$("category").value,
+    cover:$("cover").value,
+    studio:G.area==="Студия",
+    edited:false,
+    editBonus:0
+  };
+
+  G.energy-=20;
+  G.xp+=10;
+
+  G.skills.filming=Math.min(20,G.skills.filming+.25);
+
+  advanceTime(60);
+  save();
+
+  editingMenu();
+}
+
+function editingMenu() {
+  if(!G.draft) {
+    modal("💻 Видеоредактор",`
+      <p>Нет записанных материалов.</p>
+      <button class="primary" onclick="recordMenu()">
+        Снять видео
+      </button>
+    `);
+    return;
+  }
+
+  const d=G.draft;
+
+  modal("💻 Видеоредактор",`
+    <div class="card">
+      <b>${esc(d.title)}</b><br>
+      ${esc(d.category)}<br>
+      ${esc(d.cover)}
+    </div>
+
+    ${d.edited?`
+      <p>Монтаж завершён. Видео готово к публикации.</p>
+
+      <button class="primary" onclick="publishVideo()">
+        ▶ Опубликовать
+      </button>
+    `:`
+      <button onclick="editVideo(1,30,5)">
+        Быстрый монтаж | 30 мин | 5 энергии
+      </button>
+
+      <button onclick="editVideo(1.4,75,10)">
+        Качественный монтаж | 75 мин | 10 энергии
+      </button>
+
+      <button onclick="editVideo(1.9,150,20)">
+        Профессиональный монтаж | 150 мин | 20 энергии
+      </button>
+    `}
+
+    <button onclick="discardDraft()">
+      Удалить черновик
+    </button>
+  `);
+}
+
+function discardDraft() {
+  G.draft=null;
+  closeModal();
+  toast("Черновик удалён");
+}
+
+function editVideo(bonus,minutes,energy) {
+  if(!G.draft || G.draft.edited) return;
+
+  if(G.energy<energy) {
+    toast("Недостаточно энергии");
+    return;
+  }
+
+  G.energy-=energy;
+  G.draft.edited=true;
+  G.draft.editBonus=bonus;
+
+  G.skills.editing=Math.min(20,G.skills.editing+.35);
+  G.xp+=15;
+
+  const speed=1+G.equipment.computer*.3;
+
+  advanceTime(Math.ceil(minutes/speed));
+
+  save();
+  editingMenu();
+}
+
+function result(s,q,viral) {
+  const v=Math.floor(
+    (100+s*.6)*q*(viral?8:1)
+  );
+
+  return [
+    v,
+    Math.ceil(v*.04),
+    Math.ceil(v*.08)
+  ];
+}
+
+function publishVideo() {
+  if(!G.draft || !G.draft.edited) return;
+
+  const d=G.draft;
+  const e=G.equipment;
+  const s=G.skills;
+
+  const equipmentBonus=
+    1+e.camera*.25+
+    e.microphone*.16+
+    e.light*.12+
+    e.monitor*.05;
+
+  const skillBonus=
+    1+s.filming*.025+
+    s.editing*.035+
+    s.communication*.02;
+
+  const trend=categories[(G.day-1)%categories.length];
+
+  const qualityScore=
+    equipmentBonus*
+    skillBonus*
+    d.editBonus*
+    (d.studio?1.35:1)*
+    (d.category===trend?1.45:1)*
+    (.7+Math.random()*.65);
+
+  const viral=Math.random()<
+    Math.min(.22,.035+G.reputation*.0005);
+
+  let [views,subs,income]=result(
+    G.subs,qualityScore,viral
+  );
+
+  views=Math.min(views,50000000);
+  subs=Math.min(subs,2000000);
+  income=Math.min(income,4000000);
+
+  const likes=Math.floor(
+    views*(.04+Math.random()*.1)
+  );
+
+  const comments=Math.floor(likes*.12);
+
+  const commentList=[
+    "Жду продолжения!",
+    "Отличная подача!",
+    "Сделай вторую часть!",
+    "Монтаж стал лучше.",
+    "Хочу больше таких видео!",
+    "А можно подробнее?",
+    "Очень интересно!"
+  ];
+
+  const comment=commentList[
+    Math.floor(Math.random()*commentList.length)
+  ];
+
+  let ad=0;
+
+  if(G.contract) {
+    ad=G.contract;
+    G.contract=false;
+  }
+
+  income+=ad;
+
+  G.money+=income;
+  G.subs+=subs;
+  G.views+=views;
+  G.likes+=likes;
+  G.published++;
+
+  G.reputation+=viral?8:2;
+  G.xp+=viral?100:35;
+
+  if(viral) G.viral++;
+
+  G.today.videos++;
+  G.today.views+=views;
+  G.today.income+=income;
+  G.today.subs+=subs;
+
+  G.videos.unshift({
+    ...d,
+    views,
+    subs,
+    income,
+    likes,
+    comments,
+    comment,
+    day:G.day,
+    viral
+  });
+
+  G.videos=G.videos.slice(0,50);
+  G.draft=null;
+
+  advanceTime(10);
+  save();
+
+  modal(viral?"🔥 ВИРУСНЫЙ РОЛИК!":"Видео опубликовано!",`
+    <div class="card">
+      <b>${esc(d.title)}</b><br><br>
+      👁 Просмотры: ${fmt(views)}<br>
+      👍 Лайки: ${fmt(likes)}<br>
+      💬 Комментарии: ${fmt(comments)}<br>
+      👥 Подписчики: +${fmt(subs)}<br>
+      💵 Доход: +$${fmt(income)}
+    </div>
+
+    ${ad?`<p>Включая рекламный контракт: $${fmt(ad)}</p>`:""}
+
+    ${comments>0?
+      `<div class="card">💬 ${comment}</div>`:""}
+
+    <button onclick="channel()">Открыть канал</button>
+  `);
+}
+
+function channel() {
+  const trend=categories[(G.day-1)%categories.length];
+
+  modal("📱 Мой канал",`
+    <h2>${esc(G.avatar)} ${esc(G.name)}</h2>
+
+    <div class="card">
+      👥 Подписчики: ${fmt(G.subs)}<br>
+      👁 Просмотры: ${fmt(G.views)}<br>
+      👍 Лайки: ${fmt(G.likes)}<br>
+      🎬 Видео: ${G.published}<br>
+      ⭐ Уровень: ${level()}<br>
+      XP: ${Math.floor(G.xp%100)}/100<br>
+      🏅 Репутация: ${G.reputation}
+    </div>
+
+    <div class="card">
+      Тренд дня: <b>${trend}</b><br>
+      Конкурент PixelMax: ${fmt(G.competitor)} подписчиков
+    </div>
+
+    <button class="primary" onclick="recordMenu()">
+      ${G.draft?"Продолжить работу над видео":"Создать видео"}
+    </button>
+
+    <button onclick="videoHistory()">Мои ролики</button>
+    <button onclick="statistics()">Аналитика</button>
+    <button onclick="skillsMenu()">Навыки</button>
+    <button onclick="contracts()">Реклама</button>
+    <button onclick="dailyQuest()">Задание дня</button>
+    <button onclick="shop()">Магазин</button>
+    <button onclick="achievements()">Достижения</button>
+  `);
+}
+
+function videoHistory() {
+  modal("🎬 Мои ролики",
+    G.videos.length?
+    G.videos.map(v=>`
+      <div class="card">
+        <b>${esc(v.title)}</b>
+        ${v.viral?"🔥":""}<br>
+        ${esc(v.cover)} | День ${v.day}<br>
+        👁 ${fmt(v.views)} |
+        👍 ${fmt(v.likes)} |
+        💬 ${fmt(v.comments)}<br>
+        Доход: $${fmt(v.income)}<br>
+        ${v.comments?`<small>${esc(v.comment)}</small>`:""}
+      </div>
+    `).join(""):
+    "<p>Опубликуйте первый ролик.</p>"
+  );
+}
+
+function statistics() {
+  function block(title,data) {
+    return `
+      <div class="card">
+        <b>${title}</b><br>
+        Ролики: ${data.videos}<br>
+        Просмотры: ${fmt(data.views)}<br>
+        Подписчики: +${fmt(data.subs)}<br>
+        Доход: $${fmt(data.income)}
+      </div>
+    `;
+  }
+
+  modal("📊 Статистика",
+    block("Сегодня",G.today)+
+    (G.yesterday?block("Вчера",G.yesterday):"")
+  );
+}
+
+function skillsMenu() {
+  modal("⭐ Навыки",`
+    <div class="card">
+      🎥 Съёмка: ${G.skills.filming.toFixed(1)}/20<br>
+      💻 Монтаж: ${G.skills.editing.toFixed(1)}/20<br>
+      💬 Общение: ${G.skills.communication.toFixed(1)}/20
+    </div>
+
+    <p>Снимайте видео, монтируйте ролики и общайтесь
+    с жителями города для развития навыков.</p>
+
+    <p>Платные курсы доступны в интернет-кафе и студии.</p>
+  `);
+}
+
+function contracts() {
+  const reward=100+Math.floor(G.subs*.12);
+
+  modal("💼 Рекламные контракты",`
+    ${G.contract?
+      `<p>Действующий контракт: $${fmt(G.contract)}.
+       Опубликуйте следующий ролик для получения оплаты.</p>`:
+      G.subs<100?
+      `<p>Для первой рекламы нужно 100 подписчиков.
+       Осталось: ${100-G.subs}.</p>`:
+      `<div class="card">
+        Реклама игрового оборудования<br>
+        Оплата: $${fmt(reward)}
+      </div>
+      <button class="green" onclick="acceptContract()">
+        Принять предложение
+      </button>`
+    }
+  `);
+}
+
+function acceptContract() {
+  if(G.contract || G.subs<100) return;
+
+  G.contract=100+Math.floor(G.subs*.12);
+
+  closeModal();
+  toast("Рекламный контракт подписан");
+}
+
+function dailyQuest() {
+  const done=G.today.videos>=2;
+  const claimed=G.rewardDay===G.day;
+
+  modal("📋 Задание дня",`
+    <div class="card">
+      Опубликуйте два ролика за день.<br>
+      Прогресс: ${Math.min(G.today.videos,2)}/2<br>
+      Награда: $75 и 30 XP
+    </div>
+
+    ${claimed?
+      "<p>✅ Награда получена</p>":
+      `<button class="gold" ${done?"":"disabled"}
+        onclick="claimDaily()">Получить награду</button>`}
+  `);
+}
+
+function claimDaily() {
+  if(G.today.videos<2 || G.rewardDay===G.day) return;
+
+  G.rewardDay=G.day;
+  G.money+=75;
+  G.today.income+=75;
+  G.xp+=30;
+
+  closeModal();
+  toast("Задание выполнено! +$75");
+}
+
+// ---------------- МАГАЗИН ----------------
+
+const products={
+  camera:{
+    name:"📷 Камера",
+    prices:[80,350,1500],
+    group:"tech"
+  },
+  microphone:{
+    name:"🎙️ Микрофон",
+    prices:[50,200,800],
+    group:"tech"
+  },
+  computer:{
+    name:"🖥️ Компьютер",
+    prices:[150,700,3000],
+    group:"tech"
+  },
+  monitor:{
+    name:"📺 Монитор",
+    prices:[90,300,1200],
+    group:"tech"
+  },
+  light:{
+    name:"💡 Освещение",
+    prices:[60,220,900],
+    group:"tech"
+  },
+  furniture:{
+    name:"🛋️ Мебель",
+    prices:[250],
+    group:"home"
+  },
+  apartment:{
+    name:"🏢 Новая квартира",
+    prices:[5000,25000],
+    group:"home"
+  },
+  car:{
+    name:"🚗 Автомобиль",
+    prices:[15000],
+    group:"home"
+  },
+  clothes:{
+    name:"👕 Одежда",
+    prices:[35,120,500],
+    group:"clothes"
+  }
+};
+
+function shop(group="all") {
+  const data=running?G:(load()||freshGame());
+
+  const html=Object.entries(products)
+    .filter(([key,p])=>group==="all" || p.group===group)
+    .map(([key,p])=>{
+      const lvl=data.equipment[key]||0;
+      const price=p.prices[lvl];
+
+      return `
+        <div class="card">
+          <b>${p.name}</b><br>
+          Уровень: ${lvl}/${p.prices.length}<br>
+
+          ${price===undefined?
+            "✅ Максимальный уровень":
+            `<button ${!running?"disabled":""}
+              onclick="buy('${key}','${group}')">
+              Купить за $${fmt(price)}
+            </button>`}
+        </div>
+      `;
+    }).join("");
+
+  modal("🛒 Магазин",`
+    <p>Баланс: $${fmt(data.money)}</p>
+    ${!running?
+      "<p>Для покупок начните или продолжите игру.</p>":""}
+    ${html}
+  `);
+}
+
+function buy(key,group) {
+  if(!running || !products[key]) return;
+
+  const p=products[key];
+  const lvl=G.equipment[key];
+  const cost=p.prices[lvl];
+
+  if(cost===undefined) return;
+
+  if(G.money<cost) {
+    toast("Недостаточно денег");
+    return;
+  }
+
+  G.money-=cost;
+  G.equipment[key]++;
+  G.xp+=10;
+
+  buildWorld();
+
+  if(!canWalk(player.position.x,player.position.z)) {
+    player.position.set(0,0,2);
+  }
+
+  updateHUD();
+  save();
+  shop(group);
+
+  toast("Покупка совершена!");
+}
+
+// ---------------- ДОСТИЖЕНИЯ ----------------
+
+function achievements() {
+  const d=running?G:(load()||freshGame());
+
+  const list=[
+    ["Первый шаг","Опубликовать видео",d.published>=1],
+    ["Начинающий автор","100 подписчиков",d.subs>=100],
+    ["Тысячник","1 000 подписчиков",d.subs>=1000],
+    ["Серебряная кнопка","100 000 подписчиков",d.subs>=100000],
+    ["Золотая кнопка","1 000 000 подписчиков",d.subs>=1000000],
+    ["Вирусная сенсация","Вирусное видео",d.viral>0],
+    ["Знаменитость","Фото с фанатом",d.photos>0],
+    ["Предприниматель","Накопить $10 000",d.money>=10000],
+    ["Миллионер","Накопить $1 000 000",d.money>=1000000],
+    ["Лидер","Обогнать конкурента",d.subs>d.competitor],
+    ["Автолюбитель","Купить машину",d.equipment.car>0]
+  ];
+
+  modal("🏆 Достижения",`
+    <p>Получено: ${list.filter(a=>a[2]).length}/${list.length}</p>
+
+    ${list.map(a=>`
+      <div class="card">
+        ${a[2]?"🏆":"🔒"} <b>${a[0]}</b><br>
+        <small>${a[1]}</small>
+      </div>
+    `).join("")}
+  `);
+}
+
+// ---------------- КАРТА ----------------
+
+function mapMenu() {
+  modal("🗺️ Карта города",`
+    <p>Текущее место: ${esc(G.area)}</p>
+    <p>Быстрое перемещение занимает 15 игровых минут.</p>
+
+    ${buildings.map((b,i)=>`
+      <button onclick="travel(${i})">${b.name}</button>
+    `).join("")}
+
+    <button class="green" onclick="travel(-1)">🌳 Парк</button>
+    <button onclick="travel(-2)">🏙️ Центр города</button>
+  `);
+}
+
+function travel(i) {
+  advanceTime(15);
+
+  if(i===-1) {
+    changeArea("Город",2,13);
+  } else if(i===-2) {
+    changeArea("Город",0,0);
+  } else if(buildings[i]) {
+    changeArea(buildings[i].name);
+  }
+}
+
+// ---------------- ИГРОВОЙ ЦИКЛ ----------------
+
+let last=performance.now();
+let simulatedSeconds=0;
+let hudTimer=0;
+let autosaveTimer=0;
+
+$("continue").disabled=!load();
+
+buildWorld();
+
+player.position.set(0,0,2);
+camera.position.set(0,6,8);
+camera.lookAt(0,1,0);
+
+function loop(now) {
+  requestAnimationFrame(loop);
+
+  const dt=Math.min((now-last)/1000,.05);
+  last=now;
+
+  if(!paused()) {
+    simulatedSeconds+=dt;
+
+    movement(dt,simulatedSeconds);
+    updateNPC(simulatedSeconds);
+    updateInteraction();
+    updateCamera(dt);
+
+    hudTimer+=dt;
+    autosaveTimer+=dt;
+
+    if(hudTimer>=1) {
+      advanceTime(2);
+      hudTimer=0;
+    }
+
+    if(autosaveTimer>=10) {
+      save();
+      autosaveTimer=0;
+    }
+  }
+
+  updateEnvironment(dt);
+
+  renderer.render(scene,camera);
+}
+
+window.addEventListener("pagehide",save);
+
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden) {
+    resetMovement();
+    save();
+  }
+});
+
+requestAnimationFrame(loop);
+
+</script>
+</body>
+</html>
